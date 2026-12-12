@@ -1,9 +1,11 @@
 #ifndef INPUT_FIELDS_H
 #define INPUT_FIELDS_H
 
+#include <stdint.h>
+
 typedef struct {
-	const char *field_name;
-	int16_t value;
+	char *field_name;
+	uint16_t value;
 } InputField;
 
 #endif

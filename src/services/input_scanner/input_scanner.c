@@ -1,35 +1,61 @@
+#include <stdlib.h>
 #include <inttypes.h>
 #include <stdbool.h>
 #include <stdio.h>
+#include <string.h>
 
-#include "components/types/input_fields.h"
+#include "services/input_scanner/components/types/input_fields.h"
 
-static const InputField input_fields[] = {
-	{ "toggle_status",	0 },
-	{ "offset",					0 }
+InputField input_fields[] = {
+	{ .field_name = "status",		.value = 0 },
+	{ .field_name = "project",	.value = 0 }
 };
 
-static bool get_process_arguments() {
-	const size_t num_fields = (sizeof(input_fields) / sizeof(input_fields[0]));
-	for(size_t index = 0; index < num_fields; ++index)
-		printf(
-			"%s: %" PRId16 "\n",
-			input_fields[index].field_name,
-			input_fields[index].value
-		);
+static bool get_toggle_status() {
+	const char *valid_statuses[] = {
+		"start",
+		"stop"
+	};
 
-	/*
-	printf("Target project: ");
-	scanf("%" SCNd16, &target_project);
-	*/
+	size_t max_status_length = 6;
+
+	char *status = malloc(sizeof(char) * max_status_length);
+	printf("Status [\"start\" || \"stop\"]: ");
+	scanf("%5s", status);
+
+	if(strcmp(status, valid_statuses[0]))
+		input_fields[0].value = 1;
+	else if(strcmp(status, valid_statuses[1]))
+		input_fields[1].value = 1;
+
+
+	if((input_fields[0].value > 1)
+	|| (input_fields[0].value < 0)) {
+		printf("Failure, invalid input. Status must be within the discrete set { 0, 1 }.");
+		return false;
+	}
 
 	return true;
 }
 
-bool validate_input(int num_arguments, char *arguments[]) {
-	int16_t target_project = -1;
-	if(num_arguments < 2)
-		get_process_arguments();
+static bool get_target_project() {
+	printf("Project ID: ");
+	scanf("%" SCNd16, &(input_fields[1].value));
+
+	if(input_fields[1].value < 0) {
+		printf("Failure, invalid input. Project ID must be a positive integer.");
+		return false;
+	}
+
+	return true;
+}
+
+bool validate_input(int num_arguments, char *arguments[], const InputField **flags) {
+	if(num_arguments < 2) {
+		get_toggle_status();
+		get_target_project();
+		*flags = input_fields;
+	}
 
 	return true;
 }
