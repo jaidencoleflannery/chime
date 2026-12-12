@@ -3,6 +3,11 @@
 
 #include <stdbool.h>
 
+const char *valid_statuses[] = {
+	"start",
+	"stop"
+};
+
 bool validate_input(int num_arguments, char *arguments[]);
 
 #endif
