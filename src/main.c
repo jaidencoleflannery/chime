@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <inttypes.h>
 #include <stdlib.h>
+#include <limits.h>
 
 #include "services/project_handler/project_handler.h"
 #include "services/input_scanner/input_scanner.h"
@@ -11,7 +12,8 @@ int main(int argc, char *argv[]) {
 	if(!scan_input(argc, argv, flags))
 		return EXIT_FAILURE;
 
-	if(!validate_project(*(flags[1])));
+	if(!validate_project_directory())
+		return EXIT_FAILURE;
 
 	return EXIT_SUCCESS;
 }

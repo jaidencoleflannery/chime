@@ -8,18 +8,20 @@
 
 #include "shared/types/input_field.h"
 #include "shared/packages/read_line/read_line.h"
-#include "services/input_scanner/input_scanner.h"
+
+#include "input_scanner.h"
 
 InputField input_fields[] = {
-	{ .field_name = "status",		.value = -1 },
+	{ .field_name = "action",		.value = -1 },
 	{ .field_name = "project",	.value = -1 }
 };
 
-
-static bool validate_toggle_status(char *status) {
-	if(!strcasecmp(status, "start"))
+static bool validate_toggle_action(char *action) {
+	if(!strcasecmp(action, "new"))
+		input_fields[0].value = 2;
+	else if(!strcasecmp(action, "start"))
 		input_fields[0].value = 1;
-	else if(!strcasecmp(status, "stop"))
+	else if(!strcasecmp(action, "stop"))
 		input_fields[0].value = 0;
 
 	if(input_fields[0].value == -1) {
@@ -30,21 +32,20 @@ static bool validate_toggle_status(char *status) {
 	return true;
 }
 
-static bool get_toggle_status() {
-	char status_input[8];
+static bool get_target_action() {
+	char action_input[8];
 
 	printf("Status [\"start\" || \"stop\"]: ");
-	if(!read_line(status_input, sizeof(status_input))) {
-		printf("Failure, could not read input for status.");
+	if(!read_line(action_input, sizeof(action_input))) {
+		printf("Failure, could not read input for action.");
 		return false;
 	}
 
-	if(!validate_toggle_status(status_input))
+	if(!validate_toggle_action(action_input))
 		return false;
 
 	return true;
 }
-
 
 static bool validate_target_project(char *target) {
 	char *end_pointer;
@@ -84,12 +85,11 @@ static bool get_target_project() {
 	return true;
 }
 
-
 static bool validate_input(size_t target, char *argument) {
 	switch(target) {
 
 		case 1:
-			return validate_toggle_status(argument);
+			return validate_toggle_action(argument);
 
 		case 2:
 			return validate_target_project(argument);
@@ -104,7 +104,7 @@ static bool get_input(size_t target) {
 	switch(target) {
 
 		case 1:
-			return get_toggle_status();
+			return get_target_action();
 
 		case 2:
 			return get_target_project();
@@ -114,7 +114,6 @@ static bool get_input(size_t target) {
 
 	}
 }
-
 
 bool scan_input(int num_arguments, char *arguments[], InputField *flags[]) {
 	if(arguments == NULL) {
