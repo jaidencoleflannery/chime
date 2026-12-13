@@ -16,10 +16,10 @@ InputField input_fields[] = {
 
 
 static bool validate_toggle_status(char *status) {
-	if(strcasecmp(status, "start"))
+	if(!strcasecmp(status, "start"))
 		input_fields[0].value = 1;
-	else if(strcasecmp(status, "stop"))
-		input_fields[1].value = 1;
+	else if(!strcasecmp(status, "stop"))
+		input_fields[0].value = 0;
 
 	if(input_fields[0].value == -1) {
 		printf("Failure, invalid input. Status must be \"start\" or \"stop\".");
@@ -30,20 +30,16 @@ static bool validate_toggle_status(char *status) {
 }
 
 static bool get_toggle_status() {
-	bool function_status = true;
-
 	size_t max_status_length = 6;
-	char *status = malloc(sizeof(char) * max_status_length);
+	char status[(sizeof(char) * max_status_length)];
 
 	printf("Status [\"start\" || \"stop\"]: ");
 	scanf("%5s", status);
 
 	if(!validate_toggle_status(status))
-		function_status = false;
+		return false;
 
-	free(status);
-
-	return function_status;
+	return true;
 }
 
 
@@ -55,9 +51,8 @@ static bool validate_target_project(char *target) {
 		printf("Failure, invalid input. Project ID was not a number.");
 		return false;
 	} else if((errno == ERANGE)
-	|| (target_value > INT_MAX)
-	|| (target_value < INT_MIN)){
-		printf("Failure, invalid input. Project ID was too large or too small.");
+	|| (target_value > INT16_MAX)){
+		printf("Failure, invalid input. Project ID was outside of the valid range.");
 		return false;
 	} else if(*end_pointer != '\0') {
 		printf("Failure, invalid input. Project ID was an invalid string.");
@@ -72,20 +67,16 @@ static bool validate_target_project(char *target) {
 }
 
 static bool get_target_project() {
-	bool function_status = true;
-
 	size_t max_id_length = 6;
-	char *target_input = malloc(sizeof(char) * max_id_length);
+	char target_input[(sizeof(char) * max_id_length)];
 
 	printf("Project ID: ");
 	scanf("%5s", target_input);
 
 	if(!validate_target_project(target_input))
-		function_status = false;
+		return false;
 
-	free(target_input);
-
-	return function_status;
+	return true;
 }
 
 
@@ -126,12 +117,15 @@ bool scan_input(int num_arguments, char *arguments[], InputField *flags[]) {
 		return false;
 	}
 
-	for(size_t index = 0; index < NUM_INPUT_FIELDS; ++index)
+	for(size_t index = 1; index <= NUM_INPUT_FIELDS; ++index)
 		if((num_arguments < index)
-		|| (arguments[index] == NULL))
-			get_input(index);
-		else
-			validate_input(index, arguments[index]);
+		|| (arguments[index] == NULL)) {
+			if(!get_input(index))
+				return false;
+		} else {
+			if(!validate_input(index, arguments[index]))
+				return false;
+		}
 
 	*flags = input_fields;
 	return true;
