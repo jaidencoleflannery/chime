@@ -7,6 +7,7 @@
 #include <limits.h>
 
 #include "shared/types/input_field.h"
+#include "shared/packages/read_line/read_line.h"
 #include "services/input_scanner/input_scanner.h"
 
 InputField input_fields[] = {
@@ -30,13 +31,15 @@ static bool validate_toggle_status(char *status) {
 }
 
 static bool get_toggle_status() {
-	size_t max_status_length = 6;
-	char status[(sizeof(char) * max_status_length)];
+	char status_input[(sizeof(char) * 6)];
 
 	printf("Status [\"start\" || \"stop\"]: ");
-	scanf("%5s", status);
+	if(!read_line(status_input, sizeof(status_input))) {
+		printf("Failure, could not read input for status.");
+		return false;
+	}
 
-	if(!validate_toggle_status(status))
+	if(!validate_toggle_status(status_input))
 		return false;
 
 	return true;
@@ -67,11 +70,13 @@ static bool validate_target_project(char *target) {
 }
 
 static bool get_target_project() {
-	size_t max_id_length = 6;
-	char target_input[(sizeof(char) * max_id_length)];
+	char target_input[(sizeof(char) * 6)];
 
 	printf("Project ID: ");
-	scanf("%5s", target_input);
+	if(!read_line(target_input, sizeof(target_input))) {
+		printf("Failure, could not read input for project.");
+		return false;
+	}
 
 	if(!validate_target_project(target_input))
 		return false;
@@ -83,10 +88,10 @@ static bool get_target_project() {
 static bool validate_input(size_t target, char *argument) {
 	switch(target) {
 
-		case 0:
+		case 1:
 			return validate_toggle_status(argument);
 
-		case 1:
+		case 2:
 			return validate_target_project(argument);
 
 		default:
@@ -98,10 +103,10 @@ static bool validate_input(size_t target, char *argument) {
 static bool get_input(size_t target) {
 	switch(target) {
 
-		case 0:
+		case 1:
 			return get_toggle_status();
 
-		case 1:
+		case 2:
 			return get_target_project();
 
 		default:
