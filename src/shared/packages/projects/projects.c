@@ -7,17 +7,6 @@
 
 static bool validated = false;
 
-static bool find_directory(const char *path) {
-	struct stat directory_metadata;
-	if(stat(path, &directory_metadata) == -1)
-		return false;
-
-	return S_ISDIR(directory_metadata.st_mode);
-}
-
-static bool generate_directory(const char *path) {
-}
-
 bool validate_directory() {
 	const char *home = getenv("HOME");
 	if(home == NULL) {
@@ -26,19 +15,21 @@ bool validate_directory() {
 	}
 
 	char path[PATH_MAX];
-	int path_length = snprintf(path, sizeof(path), "%s/.config", home);
+	int path_length = snprintf(path, sizeof(path), "%s/.local/share/chime", home);
 	if((path_length < 0)
 	|| (path_length >= (int)sizeof(path))) {
-		printf("Failure, home directory configuration path was too long.");
+		printf("Failure, configuration directory path was too long.");
 		return false;
 	}
 
-	if(!find_directory(path))
-		if(!generate_directory(path)) {
-			printf("Failure, could not find or generate home directory configuration path for project data storage.");
-			return false;
-		}
+	if((mkdir(path, 0755) == -1)
+	&& (errno != EEXIST)) {
+		printf("Failure, could not generate directory.");
+		perror("mkdir");
+		return false;
+	}
 
+	validated = true;
 	return true;
 }
 
