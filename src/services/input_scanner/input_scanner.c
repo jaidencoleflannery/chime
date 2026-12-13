@@ -31,7 +31,7 @@ static bool validate_toggle_status(char *status) {
 }
 
 static bool get_toggle_status() {
-	char status_input[(sizeof(char) * 6)];
+	char status_input[8];
 
 	printf("Status [\"start\" || \"stop\"]: ");
 	if(!read_line(status_input, sizeof(status_input))) {
@@ -70,7 +70,7 @@ static bool validate_target_project(char *target) {
 }
 
 static bool get_target_project() {
-	char target_input[(sizeof(char) * 6)];
+	char target_input[8];
 
 	printf("Project ID: ");
 	if(!read_line(target_input, sizeof(target_input))) {
