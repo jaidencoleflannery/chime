@@ -3,9 +3,11 @@
 
 #include <stdint.h>
 
+#define NUM_INPUT_FIELDS 2
+
 typedef struct {
 	char *field_name;
-	uint16_t value;
+	int16_t value;
 } InputField;
 
 #endif

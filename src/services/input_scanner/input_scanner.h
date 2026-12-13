@@ -3,12 +3,14 @@
 
 #include <stdbool.h>
 
-const char *valid_statuses[] = {
-	"start",
-	"stop"
+#include "shared/types/input_field.h"
+
+InputField input_fields[] = {
+	{ .field_name = "status",		.value = -1 },
+	{ .field_name = "project",	.value = -1 }
 };
 
-bool validate_input(int num_arguments, char *arguments[]);
+bool scan_input(int num_arguments, char *arguments[], InputField *flags[]);
 
 #endif
 
