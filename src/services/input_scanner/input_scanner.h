@@ -5,10 +5,7 @@
 
 #include "shared/types/input_field.h"
 
-InputField input_fields[] = {
-	{ .field_name = "status",		.value = -1 },
-	{ .field_name = "project",	.value = -1 }
-};
+extern InputField input_fields[];
 
 bool scan_input(int num_arguments, char *arguments[], InputField *flags[]);
 

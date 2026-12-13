@@ -3,9 +3,17 @@
 #include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
+#include <errno.h>
+#include <limits.h>
 
 #include "shared/types/input_field.h"
 #include "services/input_scanner/input_scanner.h"
+
+InputField input_fields[] = {
+	{ .field_name = "status",		.value = -1 },
+	{ .field_name = "project",	.value = -1 }
+};
+
 
 static bool validate_toggle_status(char *status) {
 	if(strcasecmp(status, "start"))
@@ -22,38 +30,62 @@ static bool validate_toggle_status(char *status) {
 }
 
 static bool get_toggle_status() {
-	size_t max_status_length = 6;
+	bool function_status = true;
 
+	size_t max_status_length = 6;
 	char *status = malloc(sizeof(char) * max_status_length);
+
 	printf("Status [\"start\" || \"stop\"]: ");
 	scanf("%5s", status);
 
 	if(!validate_toggle_status(status))
-		return false;
+		function_status = false;
 
-	return true;
+	free(status);
+
+	return function_status;
 }
 
 
-static bool validate_target_project(uint16_t target) {
-	if(target == (uint16_t)-1) {
-		printf("Failure, invalid input. Project ID must be a positive integer.");
+static bool validate_target_project(char *target) {
+	char *end_pointer;
+	errno = 0;
+	long target_value = strtol(target, &end_pointer, 10);
+	if(end_pointer == target) {
+		printf("Failure, invalid input. Project ID was not a number.");
+		return false;
+	} else if((errno == ERANGE)
+	|| (target_value > INT_MAX)
+	|| (target_value < INT_MIN)){
+		printf("Failure, invalid input. Project ID was too large or too small.");
+		return false;
+	} else if(*end_pointer != '\0') {
+		printf("Failure, invalid input. Project ID was an invalid string.");
+		return false;
+	} else if(target_value < 0) {
+		printf("Failure, invalid input. Project ID must be a valid positive integer.");
 		return false;
 	}
 
-	input_fields[1].value = target;
+	input_fields[1].value = target_value;
 	return true;
 }
 
 static bool get_target_project() {
-	int16_t target_input = -1;
+	bool function_status = true;
+
+	size_t max_id_length = 6;
+	char *target_input = malloc(sizeof(char) * max_id_length);
+
 	printf("Project ID: ");
-	scanf("%" SCNd16, target_input);
+	scanf("%5s", target_input);
 
 	if(!validate_target_project(target_input))
-		return false;
+		function_status = false;
 
-	return true;
+	free(target_input);
+
+	return function_status;
 }
 
 
@@ -64,7 +96,7 @@ static bool validate_input(size_t target, char *argument) {
 			return validate_toggle_status(argument);
 
 		case 1:
-			return validate_target_project(*argument);
+			return validate_target_project(argument);
 
 		default:
 			return false;
