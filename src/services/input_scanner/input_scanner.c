@@ -12,19 +12,19 @@
 #include "input_scanner.h"
 
 InputField input_fields[] = {
-	{ .field_name = "action",		.value = -1 },
-	{ .field_name = "project",	.value = -1 }
+	{ .field_name = "action",		.value = NULL },
+	{ .field_name = "project",	.value = NULL }
 };
 
 static bool validate_toggle_action(char *action) {
-	if(!strcasecmp(action, "new"))
-		input_fields[0].value = 2;
-	else if(!strcasecmp(action, "start"))
-		input_fields[0].value = 1;
-	else if(!strcasecmp(action, "stop"))
-		input_fields[0].value = 0;
+	if(!strcasecmp(action, ACTION_NEW))
+		input_fields[0].value = ACTION_NEW;
+	else if(!strcasecmp(action, ACTION_START))
+		input_fields[0].value = ACTION_START;
+	else if(!strcasecmp(action, ACTION_STOP))
+		input_fields[0].value = ACTION_STOP;
 
-	if(input_fields[0].value == -1) {
+	if(input_fields[0].value == NULL) {
 		printf("Failure, invalid input. Status must be \"start\" or \"stop\".");
 		return false;
 	}
@@ -48,30 +48,22 @@ static bool get_target_action() {
 }
 
 static bool validate_target_project(char *target) {
-	char *end_pointer;
-	errno = 0;
-	long target_value = strtol(target, &end_pointer, 10);
-	if(end_pointer == target) {
-		printf("Failure, invalid input. Project ID was not a number.");
-		return false;
-	} else if((errno == ERANGE)
-	|| (target_value > INT16_MAX)){
-		printf("Failure, invalid input. Project ID was outside of the valid range.");
-		return false;
-	} else if(*end_pointer != '\0') {
-		printf("Failure, invalid input. Project ID was an invalid string.");
-		return false;
-	} else if(target_value < 0) {
-		printf("Failure, invalid input. Project ID must be a valid positive integer.");
+	if(target == NULL) {
+		printf("Failure, provided target project name was NULL.");
 		return false;
 	}
 
-	input_fields[1].value = target_value;
+	if(strlen(target) > MAX_PROJECT_LENGTH) {
+		printf("Failure, project name exceeded the maximum length of %d.", MAX_PROJECT_LENGTH);
+		return false;
+	}
+
+	input_fields[1].value = target;
 	return true;
 }
 
 static bool get_target_project() {
-	char target_input[8];
+	static char target_input[MAX_PROJECT_LENGTH];
 
 	printf("Project ID: ");
 	if(!read_line(target_input, sizeof(target_input))) {

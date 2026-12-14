@@ -3,6 +3,15 @@
 
 #include <stdbool.h>
 
+#define MAX_PROJECT_LENGTH 128
+
+#define ACTION_INDEX	0
+#define PROJECT_INDEX 1
+
+#define ACTION_NEW		"new"
+#define ACTION_START	"start"
+#define ACTION_STOP		"stop"
+
 #include "shared/types/input_field.h"
 
 extern InputField input_fields[];

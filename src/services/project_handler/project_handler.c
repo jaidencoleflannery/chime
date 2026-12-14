@@ -28,15 +28,25 @@ bool validate_project_directory() {
 	return true;
 }
 
-static bool validate_project(char *path, InputField project) {
-	if((project.value < 0)
-	|| (project.value > 1)) {
-		printf("Failure, project values were invalid.");
+bool create_project(char *project_name) {
+	if(project_name == NULL) {
+		printf("Failure, provided project name was NULL");
 		return false;
 	}
 
-	
+	if(!create_file(project_name))
+		return false;
+
+	if(!write_file(project_name, PROJECT_FILE_HEADER))
+		return false;
+
+	return true;
 }
 
+bool start_project(char *project_name) {
+	if(!check_file(project_name))
+		return false;
 
+
+}
 
