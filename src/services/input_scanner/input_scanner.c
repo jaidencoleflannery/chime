@@ -35,7 +35,7 @@ static bool validate_toggle_action(char *action) {
 static bool get_target_action() {
 	char action_input[8];
 
-	printf("Status [\"start\" || \"stop\"]: ");
+	printf("Status [\"new\" || \"start\" || \"stop\"]: ");
 	if(!read_line(action_input, sizeof(action_input))) {
 		printf("Failure, could not read input for action.");
 		return false;

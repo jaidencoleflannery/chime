@@ -6,7 +6,6 @@
 #include <limits.h>
 
 #include "shared/packages/files/files.h"
-#include "shared/types/input_field.h"
 
 #include "project_handler.h"
 
@@ -47,6 +46,6 @@ bool start_project(char *project_name) {
 	if(!check_file(project_name))
 		return false;
 
-
+	return true;
 }
 

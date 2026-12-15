@@ -20,10 +20,10 @@ int main(int argc, char *argv[]) {
 		if(!create_project(flags[PROJECT_INDEX].value))
 			return EXIT_FAILURE;
 	} else if(!strcasecmp(flags[ACTION_INDEX].value, ACTION_START)) {
-		if(!start_project())
+		// if(!start_project())
 			return EXIT_FAILURE;
 	} else if(!strcasecmp(flags[ACTION_INDEX].value, ACTION_STOP)) {
-		if(!stop_project())
+		// if(!stop_project())
 			return EXIT_FAILURE;
 	} else {
 		printf("Failure, assigned action was invalid.");
