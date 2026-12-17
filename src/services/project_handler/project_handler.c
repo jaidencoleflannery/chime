@@ -50,7 +50,7 @@ bool start_project(char *project_name) {
 	struct timespec start, end;
 	timespec_get(&start, TIME_UTC);
 
-	printf("Press any key to stop the timer.");
+	printf("Press <Enter> to stop the timer.");
 	char input = ' ';
 	scanf("%c", &input);
 
