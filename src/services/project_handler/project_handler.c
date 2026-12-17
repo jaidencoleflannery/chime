@@ -4,6 +4,7 @@
 #include <errno.h>
 #include <stdio.h>
 #include <limits.h>
+#include <time.h>
 
 #include "shared/packages/files/files.h"
 
@@ -17,7 +18,7 @@ bool validate_project_directory() {
 		return true;
 
 	char path[PATH_MAX];
-	if(!get_path(path, PATH_MAX, PROJECT_DIRECTORY))
+	if(!get_path(path, PATH_MAX, ""))
 		return false;
 
 	if(!validate_directory(path))
@@ -45,6 +46,27 @@ bool create_project(char *project_name) {
 bool start_project(char *project_name) {
 	if(!check_file(project_name))
 		return false;
+
+	struct timespec start, end;
+	timespec_get(&start, TIME_UTC);
+
+	printf("Press any key to stop the timer.");
+	char input = ' ';
+	scanf("%c", &input);
+
+	timespec_get(&end, TIME_UTC);
+	double elapsed_time = ((end.tv_sec - start.tv_sec) + ((end.tv_nsec - start.tv_nsec) / 1e9));
+
+	char log_line[MAX_LOG_LINE_LENGTH];
+	if(snprintf(log_line, sizeof log_line, "tracked_time: +%.4f\n", elapsed_time) == -1) {
+		printf("Failure, could not build log line.");
+		return false;
+	}
+
+	if(!write_file(project_name, log_line)) {
+		printf("Failure, could not write log line.");
+		return false;
+	}
 
 	return true;
 }

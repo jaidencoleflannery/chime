@@ -25,7 +25,7 @@ static bool validate_toggle_action(char *action) {
 		input_fields[0].value = ACTION_STOP;
 
 	if(input_fields[0].value == NULL) {
-		printf("Failure, invalid input. Status must be \"start\" or \"stop\".");
+		printf("Failure, invalid input. Status must be \"start\" or \"stop\".\n");
 		return false;
 	}
 
@@ -37,7 +37,7 @@ static bool get_target_action() {
 
 	printf("Status [\"new\" || \"start\" || \"stop\"]: ");
 	if(!read_line(action_input, sizeof(action_input))) {
-		printf("Failure, could not read input for action.");
+		printf("Failure, could not read input for action.\n");
 		return false;
 	}
 
@@ -49,12 +49,19 @@ static bool get_target_action() {
 
 static bool validate_target_project(char *target) {
 	if(target == NULL) {
-		printf("Failure, provided target project name was NULL.");
+		printf("Failure, provided target project name was NULL.\n");
 		return false;
 	}
 
 	if(strlen(target) > MAX_PROJECT_LENGTH) {
-		printf("Failure, project name exceeded the maximum length of %d.", MAX_PROJECT_LENGTH);
+		printf("Failure, project name exceeded the maximum length of %d.\n", MAX_PROJECT_LENGTH);
+		return false;
+	}
+
+	if((target[0] == '\0')
+	|| (target[0] == '.')
+	|| (strchr(target, '/') != NULL)) {
+		printf("Failure, project name must not be empty, start with '.', or contain '/'.\n");
 		return false;
 	}
 
@@ -67,7 +74,7 @@ static bool get_target_project() {
 
 	printf("Project ID: ");
 	if(!read_line(target_input, sizeof(target_input))) {
-		printf("Failure, could not read input for project.");
+		printf("Failure, could not read input for project.\n");
 		return false;
 	}
 
@@ -109,7 +116,7 @@ static bool get_input(size_t target) {
 
 bool scan_input(int num_arguments, char *arguments[], InputField *flags[]) {
 	if(arguments == NULL) {
-		printf("Failure, provided arguments were NULL.");
+		printf("Failure, provided arguments were NULL.\n");
 		return false;
 	}
 

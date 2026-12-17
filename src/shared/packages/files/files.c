@@ -17,19 +17,23 @@ bool get_path(char *full_path, int full_path_size, const char *target_path) {
 		return false;
 	}
 
-	if((strlen(PROJECT_DIRECTORY) + full_path_size) > PATH_MAX) {
+	int path_length = snprintf(full_path, full_path_size, "%s/%s%s", home, PROJECT_DIRECTORY, target_path);
+	if((path_length < 0)
+	|| (path_length >= full_path_size)) {
 		printf("Failure, path length was too long.");
 		return false;
 	}
-
-	char path_buffer[PATH_MAX];
-	snprintf(path_buffer, sizeof(path_buffer), "%s%s", PROJECT_DIRECTORY, target_path);
-	int path_length = snprintf(full_path, full_path_size, "%s/%s", home, path_buffer);
 
 	return true;
 }
 
 bool validate_directory(char *path) {
+	for(char *slash = strchr(path + 1, '/'); slash != NULL; slash = strchr(slash + 1, '/')) {
+		*slash = '\0';
+		mkdir(path, 0755);
+		*slash = '/';
+	}
+
 	if((mkdir(path, 0755) == -1)
 	&& (errno != EEXIST)) {
 		perror("mkdir");
@@ -53,12 +57,11 @@ bool check_file(const char *file_name) {
 	FILE *file = fopen(path, "r");
 	if(file == NULL) {
 		printf("Failure, project file does not exist.");
-		fclose(file);
 		return false;
 	}
 
 	char header[MAX_FILE_HEADER_LENGTH];
-	if((fgets(header, sizeof(header), file)) != NULL) {
+	if((fgets(header, sizeof(header), file)) == NULL) {
 		printf("Failure, could not read file header.");
 		fclose(file);
 		return false;
@@ -79,9 +82,9 @@ bool create_file(const char *file_name) {
 	if(!get_path(path, sizeof(path), file_name))
 		return false;
 
-	FILE *file = fopen(path, "a+");
+	FILE *file = fopen(path, "wx");
 	if(file == NULL) {
-		printf("Failure, project file could not be created.");
+		printf("Failure, project file already exists or could not be created.");
 		return false;
 	}
 
@@ -102,7 +105,6 @@ bool write_file(const char *file_name, char *contents) {
 	FILE *file = fopen(path, "a+");
 	if(file == NULL) {
 		printf("Failure, project file could not be found.");
-		fclose(file);
 		return false;
 	}
 
